@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GotGainz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GotGainz">
+<style>
+  :root{--bg:#14161a;--card:#1e2127;--line:#2c3038;--txt:#e9eaec;--mut:#9097a3;--acc:#f2a33a;--ok:#4cc38a;--err:#ef5b5b;--sin:#7cc4ff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  h1{font-size:20px;margin:0}
+  h2{font-size:17px;margin:20px 0 8px}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .ikoni{background:none;border:0;font-size:22px;padding:6px 8px;color:var(--mut)}
+  .linkki{background:none;border:0;color:var(--acc);padding:6px 0;font-weight:600}
+  .iso{display:block;width:100%;padding:28px 20px;margin:0 0 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);text-align:left;font-size:20px;font-weight:650}
+  .iso small{display:block;font-size:14px;font-weight:400;color:var(--mut);margin-top:4px}
+  label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+  input,select{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%}
+  input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
+  .sarjat{width:100%;border-collapse:collapse;margin-top:8px}
+  .sarjat th{font-size:13px;font-weight:500;color:var(--mut);text-align:left;padding:4px}
+  .sarjat td{padding:4px;vertical-align:middle}
+  .sarjat td:first-child{width:28px;color:var(--mut);text-align:center}
+  .sarjat input[type=number]{padding:12px 8px;text-align:center}
+  .poista{background:none;border:0;color:var(--mut);font-size:20px;padding:6px}
+  .vihje{margin:8px 0 0;font-size:13px;color:var(--sin)}
+  .rpe{margin:14px 0 4px}
+  #rpe-napit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  #rpe-napit button{height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+  #rpe-napit button small{font-size:11px;font-weight:400;color:var(--mut)}
+  #rpe-napit button.paalla{background:var(--acc);border-color:var(--acc);color:#1b1205}
+  #rpe-napit button.paalla small{color:#1b1205}
+  .rivi{display:flex;gap:10px;margin-top:14px}
+  .rivi button{flex:1;padding:16px;border-radius:12px;font-weight:650;border:1px solid var(--line);background:var(--card)}
+  .rivi .paa{background:var(--acc);color:#1b1205;border-color:var(--acc)}
+  .rivi button:disabled{opacity:.5}
+  .tila{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:15px}
+  .tila.ok{background:#173528;color:var(--ok)}
+  .tila.err{background:#3a1c1c;color:var(--err)}
+  .tila.info{background:var(--card);color:var(--mut)}
+  .kortti{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+  .kortti b{display:block;margin-bottom:2px}
+  .mut{color:var(--mut);font-size:14px}
+  .jono{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+  #dashboard h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:24px 0 8px}
+  #dashboard h2 .mut{font-weight:400;font-size:13px}
+  #dashboard .kortti b{display:inline}
+  #dashboard svg{display:block;max-width:100%;font-family:inherit}
+  .paivitetty{margin:0 0 12px;text-align:right}
+  .kolme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kaksi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tiili{margin:0;display:flex;flex-direction:column;gap:2px}
+  #dashboard .kortti .iso-luku{display:block;font-size:26px;font-weight:800;margin:0;line-height:1.15}
+  .iso-luku small{font-size:14px;font-weight:400;color:var(--mut)}
+  .pieni{font-size:13px;color:#B9BEC7;line-height:1.4}
+  .hyva{color:var(--ok)} .huono{color:var(--err)} .acc{color:var(--acc)}
+  .luvut{display:flex;gap:22px;font-size:14px;margin-bottom:10px}
+  .luvut span{display:block} .luvut b{font-size:22px}
+  .selite{margin:-4px 0 8px}
+  .rivi-ots{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .rivi-ots b{font-size:17px}
+  /* alkuvaihe */
+  .alku{border-color:var(--acc)}
+  .alku .yla{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+  .alku .ots{font-size:19px;font-weight:700;line-height:1.3;margin:6px 0 12px}
+  .askeleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .askeleet i{height:10px;border-radius:5px;background:var(--line);display:block}
+  .askeleet i.tehty{background:var(--acc)}
+  .alku .ala{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:8px}
+  /* viikon päivät */
+  .viikko{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+  .viikko span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+  .viikko i{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);display:block}
+  .viikko i.tehty{background:var(--acc);border-color:var(--acc)}
+  .viikko i.tanaan{border-color:var(--txt)}
+  .viikko i.tehty.tanaan{border-color:var(--acc)}
+  /* 1RM-kortit */
+  .liike{display:flex;align-items:center;gap:12px}
+  .liike>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .liike .nimi{font-size:14px;font-weight:600}
+  .liike .muutos{font-size:13px}
+  .liike svg{flex-shrink:0}
+  .liike.tyhja{border-style:dashed}
+  .ennatys{display:inline-block;font-size:11px;font-weight:700;color:#1b1205;background:var(--acc);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+  /* lihasryhmät */
+  .ryhmat{display:flex;flex-direction:column;gap:2px}
+  .ryhma{display:grid;grid-template-columns:104px minmax(0,1fr) 56px;align-items:center;gap:8px;padding:9px 6px;border-radius:10px;border:0;background:transparent;text-align:left;font-size:14px}
+  .ryhma.valittu{background:#2A2215}
+  .ryhma .palkki{height:10px;border-radius:5px;background:#262A30;overflow:hidden}
+  .ryhma .palkki span{height:10px;border-radius:5px;display:block}
+  .ryhma .arvo{text-align:right;font-size:12px;color:var(--mut)}
+  .ryhma.vahan .arvo{color:var(--acc);font-weight:600}
+  .ehdotus{border-color:var(--acc);font-size:14px;line-height:1.6}
+  /* suositus */
+  .valmentaja{background:var(--card);border:1.5px solid var(--acc);border-radius:16px;padding:14px 16px;margin-top:16px}
+  .valmentaja .yla{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+  .valmentaja .ots{font-size:17px;font-weight:700;margin:6px 0 8px;line-height:1.3}
+  .chipit{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chip{font-size:13px;padding:6px 11px;border-radius:999px;background:#262A30;color:var(--txt)}
+  .ennatykset div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+  .ennatykset div:first-of-type{border-top:0}
+  .selitys{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--mut)}
+  .selitys summary{cursor:pointer;padding:6px 0}
+  .selitys p{line-height:1.5}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <button id="takaisin" class="linkki" hidden>← Valikko</button>
+  <h1 id="otsikko">💪 GotGainz</h1>
+  <button id="asetukset-nappi" class="ikoni" aria-label="Asetukset">⚙︎</button>
+</header>
+
+<!-- VALIKKO -->
+<div id="jono-tila" class="tila info jono" hidden>
+  <span id="jono-teksti"></span>
+  <button id="jono-laheta" class="linkki">Lähetä nyt</button>
+</div>
+
+<section id="valikko">
+  <button class="iso" data-nav="kirjaa">✍️ Kirjaa sarjoja<small>Syötä sarja tai useampi heti tekemisen jälkeen</small></button>
+  <button class="iso" data-nav="dashboard">📈 Dashboard<small>Treenimäärä, 1RM-kehitys ja lihasryhmät</small></button>
+  <p id="valikko-tila" class="mut"></p>
+</section>
+
+<!-- KIRJAUS -->
+<section id="kirjaa" hidden>
+  <label for="pvm">Päivä</label>
+  <input id="pvm" type="date">
+
+  <label for="liike">Liike</label>
+  <select id="liike"></select>
+  <div id="uusi-wrap" hidden>
+    <label for="uusi">Uuden liikkeen nimi</label>
+    <input id="uusi" type="text" autocomplete="off">
+  </div>
+
+  <label for="variaatio">Variaatio (valinnainen)</label>
+  <input id="variaatio" type="text" placeholder="esim. vyö, kapea ote" autocomplete="off">
+
+  <div id="viimeksi"></div>
+
+  <table class="sarjat">
+    <thead><tr><th>#</th><th>Toistot</th><th>Paino kg</th><th>Lämpö</th><th></th></tr></thead>
+    <tbody id="rivit"></tbody>
+  </table>
+  <p id="kp-vihje" class="vihje" hidden>Käsipainoissa kirjataan yhden käden paino (esim. 2 × 10 kg → 10).</p>
+
+  <div class="rpe">
+    <label>RPE viimeisestä sarjasta (valinnainen · montako toistoa olisi jäänyt varaan)</label>
+    <div id="rpe-napit" role="group" aria-label="RPE">
+      <button type="button" data-rpe="6">6<small>4+</small></button>
+      <button type="button" data-rpe="7">7<small>3</small></button>
+      <button type="button" data-rpe="8">8<small>2</small></button>
+      <button type="button" data-rpe="9">9<small>1</small></button>
+      <button type="button" data-rpe="10">10<small>0</small></button>
+    </div>
+  </div>
+
+  <div class="rivi">
+    <button id="lisaa">+ Sarja</button>
+    <button id="tallenna" class="paa">Tallenna</button>
+  </div>
+  <p id="kirjaus-tila" class="tila" hidden></p>
+
+  <h2 id="paiva-otsikko">Päivän sarjat</h2>
+  <div id="paiva"></div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" hidden></section>
+
+<!-- ASETUKSET -->
+<section id="asetukset" hidden>
+  <p class="mut">Nämä tallentuvat vain tähän laitteeseen.</p>
+  <label for="a-url">Apps Script -osoite (/exec)</label>
+  <input id="a-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+  <label for="a-token">Avain (TOKEN)</label>
+  <input id="a-token" type="password" autocomplete="off">
+  <div class="rivi"><button id="a-tallenna" class="paa">Tallenna ja testaa</button></div>
+  <p id="asetus-tila" class="tila" hidden></p>
+</section>
+
+<script src="dashboard.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
