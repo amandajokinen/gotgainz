@@ -1,6 +1,6 @@
 // GotGainz service worker: verkko ensin (ohittaa selaimen välimuistin), puhelimen kopio varalla.
 // Vaihda CACHE-nimen versio aina, kun julkaiset uuden version (sama numero kuin index.html:n ?v=).
-const CACHE = 'gotgainz-v2';
+const CACHE = 'gotgainz-v3';
 const SHELL = ['./', 'index.html', 'app.js', 'dashboard.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

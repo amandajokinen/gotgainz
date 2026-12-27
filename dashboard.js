@@ -231,14 +231,63 @@ const DB = (() => {
     return m || null;
   }
 
-  function minikayra(ss) {
-    const v = ss.slice(-12).map(s => s.e1);
-    const lo = Math.min(...v), hi = Math.max(...v);
-    const pts = v.map((a, i) => [2 + i * (116 / (v.length - 1)), 40 - (a - lo) / (hi - lo || 1) * 34]);
+  // 1RM-kaavio koko kortin levyisenä: x = päivämäärä (aika-asteikko), y = kg.
+  // Piste = treenin paras laskennallinen 1RM, viiva yhdistää treenit. Täytetty piste = ennätys.
+  // Näytetään enintään 12 kk; lyhyellä jaksolla x-akselilla päivämäärät, pitkällä kuukaudet.
+  function kaavio(L, ss, ennPvm, nimi) {
+    const raja = lisaaPv(L.tanaan, -365);
+    const pts = ss.filter(s => s.pvm > raja);
+    if (pts.length < 2) return '';
+    const alku = pts[0].pvm;
+    const loppu = pv(alku, L.tanaan) < 14 ? lisaaPv(alku, 14) : L.tanaan;
+    const span = Math.max(1, pv(alku, loppu));
+    const v = pts.map(s => s.e1);
+    let lo = Math.min(...v), hi = Math.max(...v);
+    const askel = [1, 2, 2.5, 5, 10, 20, 25, 50].find(a => (hi - lo + 4) / a <= 4) || 50;
+    lo = Math.floor((lo - 1) / askel) * askel; hi = Math.ceil((hi + 1) / askel) * askel;
+    if (hi - lo < 2 * askel) hi = lo + 2 * askel;
+    const X0 = 34, X1 = 326, Y0 = 16, Y1 = 104, H = 124;
+    const x = iso => X0 + pv(alku, iso) / span * (X1 - X0);
+    const y = kgv => Y1 - (kgv - lo) / (hi - lo) * (Y1 - Y0);
+    let ruudukko = '';
+    for (let k = lo; k <= hi + 0.001; k += askel)
+      ruudukko += `<line x1="${X0 - 4}" y1="${y(k).toFixed(1)}" x2="${X1 + 6}" y2="${y(k).toFixed(1)}" stroke="${k === lo ? '#3A3F47' : '#262A30'}"/><text x="${X0 - 8}" y="${(y(k) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#9097A3">${kgP(k)}</text>`;
+    // x-akselin merkinnät
+    let akseli = '';
+    const merkki = (iso, teksti, anchor) => {
+      const xi = x(iso);
+      akseli += `<line x1="${xi.toFixed(1)}" y1="${Y0 - 4}" x2="${xi.toFixed(1)}" y2="${Y1}" stroke="#20242A"/>`
+        + `<text x="${xi.toFixed(1)}" y="${H - 4}" text-anchor="${anchor}" font-size="11" fill="#9097A3">${teksti}</text>`;
+    };
+    if (span <= 150) {
+      const n = 4;   // 5 merkintää tasavälein, ensimmäinen ja viimeinen reunoilla
+      for (let i = 0; i <= n; i++) merkki(lisaaPv(alku, Math.round(span * i / n)), dm(lisaaPv(alku, Math.round(span * i / n))), i === 0 ? 'start' : i === n ? 'end' : 'middle');
+    } else {
+      const valit = span > 270 ? 3 : 2;
+      let d = new Date(ms(alku)); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+      for (let i = 0; d.toISOString().slice(0, 10) <= loppu; i++, d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+        const iso = d.toISOString().slice(0, 10);
+        if (i % valit === 0 && pv(iso, loppu) > 20) merkki(iso, `${KUUT[d.getUTCMonth()]}`, 'middle');
+      }
+    }
+    const viiva = pts.map(s => `${x(s.pvm).toFixed(1)},${y(s.e1).toFixed(1)}`).join(' ');
+    const r = pts.length > 24 ? 2.5 : 3.5;   // tiheässä datassa pienemmät pisteet
+    const pisteet = pts.map(s => ennPvm.has(s.pvm)
+      ? `<circle cx="${x(s.pvm).toFixed(1)}" cy="${y(s.e1).toFixed(1)}" r="${r + 0.5}" fill="var(--acc)"/>`
+      : `<circle cx="${x(s.pvm).toFixed(1)}" cy="${y(s.e1).toFixed(1)}" r="${r}" fill="#1e2127" stroke="var(--acc)" stroke-width="${r > 3 ? 2 : 1.5}"/>`).join('');
     const viim = pts[pts.length - 1];
-    return `<svg width="120" height="44" viewBox="0 0 120 44" aria-hidden="true">
-      <polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="${viim[0].toFixed(1)}" cy="${viim[1].toFixed(1)}" r="3.5" fill="var(--acc)"/></svg>`;
+    const maxP = pts.reduce((m, s) => s.e1 > m.e1 ? s : m, pts[0]);
+    const tarra = (s, teksti) => {
+      const xi = x(s.pvm), yi = y(s.e1);
+      const anchor = xi > X1 - 30 ? 'end' : xi < X0 + 30 ? 'start' : 'middle';
+      return `<text x="${(anchor === 'end' ? xi + 4 : anchor === 'start' ? xi - 4 : xi).toFixed(1)}" y="${(yi - 9).toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="#E9EAEC">${teksti}</text>`;
+    };
+    const tarrat = tarra(viim, kgP(viim.e1)) + (maxP !== viim && maxP.e1 > viim.e1 + 0.5 && Math.abs(x(maxP.pvm) - x(viim.pvm)) > 30 ? tarra(maxP, kgP(maxP.e1)) : '');
+    return `<svg width="100%" viewBox="0 0 340 ${H}" role="img" aria-label="${e(nimi)}: laskennallinen 1RM treeneittäin ${dm(alku)}–${dm(loppu)}, viimeisin ${kgP(viim.e1)} kg">
+      ${ruudukko}${akseli}
+      <polyline points="${viiva}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pisteet}${tarrat}
+    </svg>`;
   }
 
   function todellinen(L, liike) {
@@ -270,14 +319,20 @@ const DB = (() => {
     let vert = taso(ss, lisaaPv(L.tanaan, -TASO_IKKUNA)), selite = '6 viikossa';
     if (vert == null || ss[0].pvm > lisaaPv(L.tanaan, -TASO_IKKUNA)) { vert = ss[0].e1; selite = `aloituksesta (${dm(ss[0].pvm)})`; }
     const mu = Math.round((arvo - vert) * 2) / 2;
-    const muTxt = !nyt ? `<span class="muutos mut">viimeksi ${dm(viim.pvm)} – yli 6 vk sitten</span>`
-      : mu > 0 ? `<span class="muutos hyva">+${kgP(mu)} kg ${selite}</span>`
-      : mu < 0 ? `<span class="muutos huono">${kgP(mu)} kg ${selite}</span>`
-      : `<span class="muutos mut">±0 kg ${selite}</span>`;
-    const uusi = E.some(x => x.liike === liike && x.pvm === viim.pvm) && pv(viim.pvm, L.tanaan) <= 14;
-    return `<div class="kortti liike"><div>
-        <span class="nimi">${e(nimi)}${uusi ? '<span class="ennatys">Uusi ennätys</span>' : ''}</span>
-        <b class="iso-luku">${kgP(arvo)} kg</b>${muTxt}${todTxt}</div>${minikayra(ss)}</div>`;
+    const ennPvm = new Set(E.filter(x => x.liike === liike).map(x => x.pvm));
+    const uusi = ennPvm.has(viim.pvm) && pv(viim.pvm, L.tanaan) <= 14;
+    const muLuku = !nyt ? '–' : `${mu > 0 ? '+' : ''}${kgP(mu)}`;
+    const muLuokka = !nyt || mu === 0 ? '' : mu > 0 ? 'hyva' : 'huono';
+    return `<div class="kortti">
+        <div class="rivi-ots"><b>${e(nimi)}${uusi ? '<span class="ennatys">Uusi ennätys</span>' : ''}</b><span class="mut">${ss.length} treeniä</span></div>
+        <div class="luvut" style="margin-top:8px">
+          <div><span class="mut">Taso nyt</span><b>${kgP(arvo)}</b></div>
+          <div><span class="mut">Muutos ${selite === '6 viikossa' ? '6 vk' : 'alusta'}</span><b class="${muLuokka}">${muLuku}</b></div>
+          <div><span class="mut">Todellinen 1RM</span><b>${tod ? kg(tod) : '–'}</b></div>
+        </div>
+        ${kaavio(L, ss, ennPvm, nimi)}
+        ${!nyt ? `<p class="pieni" style="margin:4px 0 0">Viimeksi ${dm(viim.pvm)} – yli 6 viikkoa sitten.</p>` : ''}
+      </div>`;
   }
 
   function lihasryhmat(L, R) {
@@ -348,7 +403,7 @@ const DB = (() => {
       ${tiilet(L, E)}
       ${viikko(L)}
       ${treenimaara(L)}
-      <h2>1RM-kehitys <span class="mut">laskennallinen · taso 6 vk</span></h2>
+      <h2>1RM-kehitys <span class="mut">laskennallinen, kg</span></h2>
       ${paaliikkeet().map(l => liikekortti(L, l, E)).join('')}
       ${lihasryhmat(L, R)}
       ${suositus(L, R)}
@@ -357,7 +412,7 @@ const DB = (() => {
       <details class="selitys"><summary>Miten luvut lasketaan</summary>
         <p><b>Laskennallinen 1RM</b> (Epley) = paino × (1 + toistot / 30). Mukana sarjat 1–12 toistoa, ei lämmittely-, epäonnistuneita eikä autettuja sarjoja. Käsipainoissa paino on yhden käden paino.</p>
         <p><b>Taso</b> = paras laskennallinen 1RM viimeisen 6 viikon ajalta. Yksi kevyempi treeni ei siksi pudota lukua. Muutos verrataan tasoon 6 viikkoa sitten, tai ensimmäiseen kertaan, jos liikettä on tehty alle 6 viikkoa.</p>
-        <p><b>Käyrä</b> = jokaisen treenin paras laskennallinen 1RM (12 viimeisintä treeniä).</p>
+        <p><b>1RM-kaavio</b> = jokaisen treenin paras laskennallinen 1RM päivämäärän mukaan (enintään 12 kk). Täytetty piste = ennätys, luku = viimeisin (ja paras, jos se on suurempi). "Muutos 6 vk" verrataan tasoon 6 viikkoa sitten, "Muutos alusta" ensimmäiseen kertaan.</p>
         <p><b>Ennätys</b> = treeni, jonka paras laskennallinen 1RM on suurempi kuin missään saman liikkeen aiemmassa treenissä. Ensimmäinen kerta on lähtötaso, ei ennätys.</p>
         <p><b>Todellinen 1RM</b> = onnistunut yhden toiston sarja, joka on raskaampi kuin saman päivän monitoistoiset sarjat.</p>
         <p><b>Työsarja</b> = ei lämmittely, vähintään 2 toistoa ja vähintään 85 % saman liikkeen päivän raskaimmasta painosta.</p>
