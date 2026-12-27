@@ -14,9 +14,14 @@
 
 const DB = (() => {
   const NAKYVYYS = { suositukset: 5, treenimaaraPv: 14, putkiPv: 7 };
-  const LYHYT = { 'Takakyykky': 'Takakyykky', 'Suorin jaloin maastaveto': 'Suorin jaloin maastaveto', 'Pystypunnerrus tangolla': 'Pystypunnerrus' };
+  const LYHYT = {
+    'Takakyykky': 'Takakyykky', 'Suorin jaloin maastaveto': 'Suorin jaloin maastaveto', 'Bulgarialainen kyykky': 'Bulgarialainen kyykky',
+    'Penkkipunnerrus': 'Penkkipunnerrus', 'Pystypunnerrus tangolla': 'Pystypunnerrus (tanko)', 'Pystypunnerrus käsipainoilla': 'Pystypunnerrus (käsipainot)',
+  };
   // Pääryhmät, joiden tauko nostetaan esiin (suositus ja oranssi korostus).
   const PAARYHMAT = ['Etureidet', 'Takareidet', 'Selkä', 'Rinta', 'Olkapäät', 'Hauis', 'Ojentajat'];
+  // Liikkeet, joiden paino riippuu salin laitteesta: ei ennätyksiä (painot eivät ole vertailukelpoisia).
+  const EI_ENNATYKSIA = ['Lantionnosto'];
   const VAHAN_PV = 7;   // pääryhmä on "jäänyt vähälle", kun edellisestä työsarjasta on yli 7 päivää
   const EHDOTUKSET = {
     'Selkä': ['Ylätalja', 'Alatalja', 'Kulmasoutu tangolla'],
@@ -28,6 +33,7 @@ const DB = (() => {
     'Ojentajat': ['Ojentajat taljassa', 'Ojentajat käsipainolla makuulla', 'Kapea penkkipunnerrus'],
     'Keskivartalo': ['Kyljet / vinot vatsat kuulalla', 'Kyljet tangolla', 'Keskivartalo / liikkuvuus'],
     'Alaselkä': ['Alaselkä kulmassa', 'Suorin jaloin maastaveto'],
+    'Pakarat': ['Lantionnosto', 'Bulgarialainen kyykky', 'Lonkan loitonnus laitteessa'],
     'Lonkan loitontajat': ['Lonkan loitonnus laitteessa'],
     'Lonkan lähentäjät': ['Lonkan lähennys laitteessa'],
   };
@@ -82,7 +88,7 @@ const DB = (() => {
   // Ennätys = treeni, jonka paras laskennallinen 1RM ylittää kaikki saman liikkeen aiemmat treenit.
   // Ensimmäinen kerta ei ole ennätys (siitä tulee lähtötaso).
   function ennatykset(L) {
-    const liikkeet = [...new Set(L.S.map(s => s.liike))];
+    const liikkeet = [...new Set(L.S.map(s => s.liike))].filter(l => !EI_ENNATYKSIA.includes(l));
     const out = [];
     for (const l of liikkeet) {
       let max = null;

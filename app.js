@@ -4,7 +4,7 @@
 const LS = { url: 'gg_url', token: 'gg_token', jono: 'gg_jono', cache: 'gg_cache', hylatyt: 'gg_hylatyt' };
 // Pääliikkeet: näkyvät kirjauksen liikevalikossa ensimmäisinä ja dashboardin 1RM-kehityksessä.
 // Nimen pitää olla täsmälleen sama kuin Liikkeet-välilehdellä.
-const PAALIIKKEET = ['Takakyykky', 'Suorin jaloin maastaveto', 'Pystypunnerrus tangolla'];
+const PAALIIKKEET = ['Takakyykky', 'Suorin jaloin maastaveto', 'Bulgarialainen kyykky', 'Penkkipunnerrus', 'Pystypunnerrus tangolla', 'Pystypunnerrus käsipainoilla'];
 const UUSI = '__uusi';
 
 let data = { sarjat: [], liikkeet: [] };   // sarjat: {pvm,liike,variaatio,sarja,toistot,paino,lampo,epaonn,autettu,huomio,rpe}
